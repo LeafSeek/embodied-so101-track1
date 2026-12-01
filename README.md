@@ -17,6 +17,17 @@ uv run --locked python -m project.check
 
 最后应看到三个任务分别输出 `(1, 6)`、`(1, 6)`、`(1, 12)`，以及 `OK`。环境使用 Python 3.12；依赖由 uv.lock 锁定。已在 Apple Silicon Mac 实测。Linux、Windows 使用相同命令，首次运行请把系统与验收输出贴到自己的 PR。
 
+## 公共接口已就绪
+
+B、C、D 从最新 main 新建各自分支。专家继续使用 `act(env, observation)`。视觉策略通过 `get_action(observation)` 只接收 RGB、指令与关节状态。下列示例用已附的 ridge 权重完成一次端到端验证；将 lift 换为 stack 或 sort 即可运行相应任务。日常专家开发只需上面的基础检查。
+
+```sh
+uv run --locked python -m project.check --vision
+uv run --locked python -m project.evaluate --task lift --visual-policy ridge --seed 1000 --episodes 1
+```
+
+相机渲染需要可用的 OpenGL 后端。在无显示器的 Linux 上，有 EGL 驱动时可为视觉命令设置 `MUJOCO_GL=egl`。关节顺序、可调用的转换函数、如何接自己的策略，以及实机待确认项见 [A 的接口交接](tasks/platform/local.md)。
+
 ## 领任务
 
 | 成员 | 负责到什么程度 | 从这里开始 |
@@ -47,4 +58,4 @@ uv run --locked python scripts/report.py --members 张三 李四 王五 赵六
 | 本体状态 + 正面 RGB，离线 MAE ↓ | 1.955 | **1.931** | **2.405** |
 | 保持姿态，仿真成功次数 / 尝试次数 | 0/5 | 0/5 | 0/5 |
 
-离线 MAE 采用数据集原始关节单位；数值度量示范动作拟合。闭环策略成功率和真机成功率仍待采集。每个测试 episode 的 ID、采样数和回归配置在 [results](results)，权重在 [checkpoints](checkpoints)。[仿真、数据与接口约定](docs/interfaces.md)
+离线 MAE 采用数据集原始关节单位；数值度量示范动作拟合。ridge 的三项仿真闭环记录已单独归档；真机成功率待现场评测。[闭环结果](results/platform)每个测试 episode 的 ID、采样数和回归配置在 [results](results)，权重在 [checkpoints](checkpoints)。[仿真、数据与接口约定](docs/interfaces.md)
