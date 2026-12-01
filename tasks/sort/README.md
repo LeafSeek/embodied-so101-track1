@@ -7,6 +7,8 @@ uv run --locked python -m project.evaluate --task sort --seed 0 --episodes 2
 uv run --locked python -m project.evaluate --task sort --policy tasks.sort.expert:act --seed 1000 --episodes 20 --out runs/sort-expert.json
 ```
 
+当前 main 已含 A 的校准适配器。初次开发可运行 `git switch -c sort/expert`，从已有环境开始写本任务的专家；先独立用 `uv run --locked python -m project.evaluate --task sort --visual-policy ridge --seed 1000 --episodes 1` 验证公共视觉链路。新视觉策略用 `--visual-policy tasks.sort.policy:Policy`；参数协议见 [交接页](../platform/local.md)。
+
 第一条现在可运行。第二条验收你新增的 expert.py。先用固定顺序让左右臂分别搬一块，记录两臂接触、避让与完整落区。实现协调时保留顺序版作对照。先测错色、只有一块落区、压线、仍在移动等判例；与助教核对课程图 6 的图例差异。
 
 **12/3–9 首个 PR** 交双臂专家、至少一份轨迹、20 个种子的全部结果、一段两臂都参与的视频和失败分类。目标 >10/20。B 的抓取函数可后接。按抢占同一区、双臂碰撞、错区或夹空分类。

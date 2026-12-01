@@ -7,15 +7,10 @@ from zipfile import ZipFile
 import mujoco as mj
 import numpy as np
 
+from .cameras import WRIST_XYAXES, add_front
+from .joints import JOINTS
+
 ASSETS = Path(__file__).resolve().parents[1] / "assets/so101.zip"
-JOINTS = (
-    "shoulder_pan",
-    "shoulder_lift",
-    "elbow_flex",
-    "wrist_flex",
-    "wrist_roll",
-    "gripper",
-)
 # Inner edges of the tape in Fig. 2, in metres. All strips share y=[.168,.332].
 ZONES = {"left": (0.038, 0.204), "middle": (0.222, 0.378), "right": (0.396, 0.562)}
 Y = (0.168, 0.332)
@@ -54,6 +49,27 @@ def make_scene(task):
     )
     world.add_light(pos=[0.30, 0.15, 0.8], dir=[0, 0, -1])
     world.add_camera(name="overhead", pos=[0.30, 0.25, 0.8], quat=[1, 0, 0, 0], fovy=50)
+    add_front(world)
+    # Visual-only tape; physics and reset distributions stay shared with the experts.
+    for x in (0.029, 0.213, 0.387, 0.571):
+        start = 0 if x in (0.213, 0.387) else 0.15
+        world.add_geom(
+            type=mj.mjtGeom.mjGEOM_BOX,
+            pos=[x, (start + 0.35) / 2, 0.0001],
+            size=[0.009, (0.35 - start) / 2, 0.0001],
+            rgba=[0.03, 0.03, 0.03, 1],
+            contype=0,
+            conaffinity=0,
+        )
+    for y in (0.159, 0.341):
+        world.add_geom(
+            type=mj.mjtGeom.mjGEOM_BOX,
+            pos=[0.3, y, 0.00012],
+            size=[0.28, 0.009, 0.0001],
+            rgba=[0.03, 0.03, 0.03, 1],
+            contype=0,
+            conaffinity=0,
+        )
     for label, (low, high) in ZONES.items():
         world.add_site(
             name=label,
@@ -65,7 +81,9 @@ def make_scene(task):
     for side in sides:
         x = 0.119 if side == "left" else 0.481
         frame = world.add_frame(pos=[x, 0.025, 0], quat=[2**-0.5, 0, 0, 2**-0.5])
-        spec.attach(make_robot(), prefix=f"{side}_", frame=frame)
+        robot = make_robot()
+        robot.body("camera_link").add_camera(name="wrist", xyaxes=WRIST_XYAXES, fovy=50)
+        spec.attach(robot, prefix=f"{side}_", frame=frame)
         for joint in JOINTS:
             name = f"{side}_{joint}"
             actuator = spec.add_actuator(

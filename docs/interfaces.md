@@ -15,11 +15,12 @@ MuJoCo 物理步长 2 ms，控制步 20 ms，每回合最多 300 步。动作是
 
 **仿真专家**从 `project.env.Bench(task)` 读取完整 qpos、模型和接触，调用 `reset(seed=...)` 与 Gymnasium 五返回值 `step(action)`。专家模块导出 `act(env, observation) -> joint_targets_rad`，可用 `env.steps == 0` 初始化回合。评测命令 `python -m project.evaluate --task lift --policy tasks.lift.expert:act --seed 1000 --episodes 20`。给专家开放的物体状态只用于采集、诊断和计分。
 
-**可部署策略**调用 `project.policy.Policy().get_action(observation)`，亦暴露 `get_actions`。前者对应课程 dummy_eval.py 的实际调用，后者对应讲义正文写法。输入含任务 prompt、RGB uint8 H×W×3、本体状态字典。当前模型仅使用正面 RGB 与真实关节状态，一个 prompt 选择一个回归头；返回 float32 数组 (1,6) 或 (1,12)。腕相机可用于后续方法。相机原始分辨率 480×640，腕相机垂直 FOV 50°，正面相机有明显畸变。场景自带 overhead 调试相机；A 需按课程 front_camera.py、distort.py 和腕部安装位配准机位后再做视觉策略闭环评测。
+**可部署策略**调用 `project.policy.Policy().get_action(observation)`，亦暴露 `get_actions`。前者对应课程 dummy_eval.py 的实际调用，后者对应讲义正文写法。输入含任务 prompt、RGB uint8 H×W×3、本体状态字典。当前模型仅使用正面 RGB 与真实关节状态，一个 prompt 选择一个回归头；返回 float32 数组 (1,6) 或 (1,12)。腕相机可用于后续方法。相机原始分辨率 480×640，腕相机垂直 FOV 50°，正面相机有明显畸变。场景提供按桌面胶带参考照片配准的 front、挂载于各自 camera_link 的腕相机和独立 overhead 调试视角。正面图像保留与录制数据对应的镜头畸变，策略收到 uint8 RGB；真实录制 RGB 直接传入。
 
 - Lift / Stack 用 state.right_arm 六维。每臂顺序为 shoulder_pan、shoulder_lift、elbow_flex、wrist_flex、wrist_roll、gripper。
 - Sort 训练数据为左六维再右六维。支持 state.arm 完整十二维或显式 left_arm + right_arm 各六维。课程 dummy 双臂样例只给 state.arm 六维，欠缺另一臂状态，适配器报错；A 需与助教核对正式接口。
-- 记录数据的 .pos 单位以及机械零位需与真机协议核对。baseline 输出保持数据集原始单位；先完成每关节校准、限幅和固定姿态往返验证，再接仿真弧度接口和真机。仿真调试入口允许读 env；可部署策略始终通过独立 observation 适配器获取输入。
+- 单／双臂均使用 `BoundedPolicy(task, model, policy).get_action(obs)` 接外部观测，返回按 follower 范围与 URDF 限位交集裁剪的 (H,6/12) float32 数据集单位。内层 `Policy().get_action(obs)` 保持原训练单位预测。控制器与离线对照分别调用对应层。
+- `JointMap.to_radians(q_native)` 与 `to_native(q_rad)` 做连续仿射换算，裁剪只发生在下发仿真动作时。前五关节记录范围按 [-100,100]、夹爪按 [0,100] 解码为已校正编码器刻度；直接使用反馈范围，无需再加 homing_offset。组内仿真假定 2048 刻度对应 URDF 零位、每圈 4096 刻度、增大为正。现场应逐关节对照零位与转向。模型输出是对 follower 的目标；示范 action 来自遥控端，可以是连续量。
 - 数据为 LeRobot v3.0，30 Hz。按 episode 元数据定位视频分片与起始时间，按 PTS 匹配抽样帧。每十帧取一，训练集估计标准化参数，用固定 λ=10 的岭回归预测 target−state；留出 20% 整轨迹。指标为每帧关节平均绝对误差 → 每条轨迹均值 → 测试轨迹均值。前馈输出还需单独测闭环成功率。
 
 ## 统一实验记录
