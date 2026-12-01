@@ -1,0 +1,26 @@
+{
+  "task": "lift",
+  "train_episodes": 40,
+  "test_episodes": [
+    3,
+    6,
+    9,
+    12,
+    18,
+    30,
+    32,
+    36,
+    45,
+    46
+  ],
+  "sampled_train": 741,
+  "sampled_test": 176,
+  "episode_macro_mae": {
+    "hold": 2.987701546184762,
+    "state": 1.9434180395952592,
+    "state_rgb": 1.955249482706924
+  },
+  "seed": 2026,
+  "frame_stride": 10,
+  "ridge": 10.0
+}

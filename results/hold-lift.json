@@ -1,0 +1,33 @@
+{
+  "task": "lift",
+  "policy": "hold",
+  "episodes": [
+    {
+      "seed": 1000,
+      "steps": 300,
+      "success": false
+    },
+    {
+      "seed": 1001,
+      "steps": 300,
+      "success": false
+    },
+    {
+      "seed": 1002,
+      "steps": 300,
+      "success": false
+    },
+    {
+      "seed": 1003,
+      "steps": 300,
+      "success": false
+    },
+    {
+      "seed": 1004,
+      "steps": 300,
+      "success": false
+    }
+  ],
+  "successes": 0,
+  "n": 5
+}

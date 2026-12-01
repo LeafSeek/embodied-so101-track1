@@ -1,0 +1,36 @@
+{
+  "task": "sort",
+  "train_episodes": 80,
+  "test_episodes": [
+    10,
+    12,
+    16,
+    17,
+    19,
+    25,
+    31,
+    35,
+    44,
+    46,
+    51,
+    55,
+    64,
+    70,
+    75,
+    76,
+    84,
+    88,
+    91,
+    97
+  ],
+  "sampled_train": 2728,
+  "sampled_test": 673,
+  "episode_macro_mae": {
+    "hold": 2.9256766962173946,
+    "state": 2.4399968616317556,
+    "state_rgb": 2.4045939036919597
+  },
+  "seed": 2026,
+  "frame_stride": 10,
+  "ridge": 10.0
+}
