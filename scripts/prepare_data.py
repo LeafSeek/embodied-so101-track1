@@ -2,8 +2,8 @@
 
 import argparse
 import hashlib
-from pathlib import Path
 import shutil
+from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.request import urlopen
 from zipfile import ZipFile

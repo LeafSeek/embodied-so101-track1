@@ -4,7 +4,7 @@ import gymnasium as gym
 import mujoco as mj
 import numpy as np
 
-from .scene import HALF, Y, ZONES, make_scene, reset_scene
+from .scene import HALF, ZONES, Y, make_scene, reset_scene
 
 
 class Bench(gym.Env):

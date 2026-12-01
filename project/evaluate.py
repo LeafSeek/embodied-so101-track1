@@ -35,14 +35,14 @@ def main():
             obs, _, success, timeout, _ = env.step(action)
             if success or timeout:
                 break
-        rows.append(dict(seed=seed, steps=env.steps, success=bool(success)))
-    result = dict(
-        task=args.task,
-        policy=args.policy,
-        episodes=rows,
-        successes=sum(r["success"] for r in rows),
-        n=len(rows),
-    )
+        rows.append({"seed": seed, "steps": env.steps, "success": bool(success)})
+    result = {
+        "task": args.task,
+        "policy": args.policy,
+        "episodes": rows,
+        "successes": sum(r["success"] for r in rows),
+        "n": len(rows),
+    }
     payload = json.dumps(result, indent=2)
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)

@@ -1,8 +1,8 @@
 """Shared MuJoCo bench. Coordinates are metres from the operator-side left corner."""
 
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from zipfile import ZipFile
-import xml.etree.ElementTree as ET
 
 import mujoco as mj
 import numpy as np

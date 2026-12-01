@@ -64,7 +64,7 @@ def fit(features, target):
     bias = target.mean(axis=0)
     gram = inputs.T @ inputs + RIDGE * np.eye(inputs.shape[1])
     weights = np.linalg.solve(gram, inputs.T @ (target - bias))
-    return dict(mean=mean, scale=scale, bias=bias, weights=weights)
+    return {"mean": mean, "scale": scale, "bias": bias, "weights": weights}
 
 
 def evaluate(task, data, out):
@@ -86,14 +86,14 @@ def evaluate(task, data, out):
         pred = (x[test] - head["mean"]) / head["scale"] @ head["weights"] + head["bias"]
         metrics[name] = error(q[test] + pred)
     np.savez(out / f"{task}.npz", **head)
-    return dict(
-        task=task,
-        train_episodes=len(episode_ids) - len(test_ids),
-        test_episodes=test_ids,
-        sampled_train=int((~test).sum()),
-        sampled_test=int(test.sum()),
-        episode_macro_mae=metrics,
-    )
+    return {
+        "task": task,
+        "train_episodes": len(episode_ids) - len(test_ids),
+        "test_episodes": test_ids,
+        "sampled_train": int((~test).sum()),
+        "sampled_test": int(test.sum()),
+        "episode_macro_mae": metrics,
+    }
 
 
 def main():

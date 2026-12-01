@@ -21,11 +21,11 @@ def main():
             assert np.isfinite(obs).all() and not success
         states = {"arm": np.zeros(12)} if task == "sort" else {"right_arm": np.zeros(6)}
         action = policy.get_action(
-            dict(
-                prompt=prompt,
-                state=states,
-                images={"front": np.zeros((480, 640, 3), np.uint8)},
-            )
+            {
+                "prompt": prompt,
+                "state": states,
+                "images": {"front": np.zeros((480, 640, 3), np.uint8)},
+            }
         )
         assert action.shape == (1, env.model.nu) and np.isfinite(action).all()
         print(
