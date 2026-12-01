@@ -116,17 +116,24 @@ def main():
         )
     )
     story.extend([table, Spacer(1, 6)])
+    rollouts = [
+        json.loads((ROOT / f"results/platform/ridge-{task}.json").read_text())
+        for task in ("lift", "stack", "sort")
+    ]
+    rates = ", ".join(
+        f"{r['task'].title()} {r['successes']}/{r['n']}" for r in rollouts
+    )
     para(
         "Both fitted models improve on holding position. Adding RGB lowers error on Stack and Sort "
-        "and slightly increases it on Lift. These offline errors measure action imitation. In simulation "
-        "the hold controller achieved 0/5 successes per task on seeds 1000–1004. Learned-policy "
-        "rollouts require camera and joint calibration."
+        "and slightly increases it on Lift. With the registered front view and provisional encoder-to-URDF "
+        f"mapping, RGB ridge achieved {rates} closed-loop successes (seeds 1000–1019). "
+        "Every rollout timed out. The offline improvement has yet to translate into task completion."
     )
     heading("Remaining work and owners")
     for date, text in [
         (
             "Dec 3–9",
-            "B/C/D build task experts and collect trajectories. A aligns camera views and joint units, and freezes policy and rollout interfaces.",
+            "B/C/D build task experts and collect trajectories. A validates the shared interface on a teammate’s machine and checks the remaining hardware conventions.",
         ),
         (
             "Dec 10–16",

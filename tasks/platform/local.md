@@ -58,4 +58,10 @@ uv run --locked python -m project.calibration_audit --out runs/calibration
 
 团队评测种子 1000–1019，按任务保留每次真实结束原因可由 success 与 300 步上限判读。每份 JSON 含成功数、总数、逐种子结果及 CPU 策略推理耗时（含输入特征和输出限幅，排除渲染与物理步进）。本轮使用本地 Apple Silicon、NumPy CPU 推理，未测 RTX 4070 显存。[Lift](../../results/platform/ridge-lift.json) · [Stack](../../results/platform/ridge-stack.json) · [Sort](../../results/platform/ridge-sort.json)
 
+| 任务 | 成功 / 尝试 | 代表失败 |
+|---|---:|---|
+| Lift | 0/20 | seed 1000 到达 300 步上限，未触发抓取举升判据 |
+| Stack | 0/20 | seed 1000 到达 300 步上限，未触发稳定叠放判据 |
+| Sort | 0/20 | seed 1000 到达 300 步上限，未触发双色稳定落区判据 |
+
 B、C、D 可先用固定种子 1000 对照基线，优先用自己的专家收集有效抓取和放置轨迹。A 到现场后对应核对机械零位、转向和相机位置，确认正式双臂状态字段，再检查每关节限幅。跨机复测由首位拉取的队友记录系统、Python/MuJoCo 版本及 check --vision 输出。上述工作独立于三项专家开发。

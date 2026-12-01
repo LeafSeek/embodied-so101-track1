@@ -57,5 +57,6 @@ uv run --locked python scripts/report.py --members 张三 李四 王五 赵六
 | 仅本体状态，离线 MAE ↓ | **1.943** | 2.002 | 2.440 |
 | 本体状态 + 正面 RGB，离线 MAE ↓ | 1.955 | **1.931** | **2.405** |
 | 保持姿态，仿真成功次数 / 尝试次数 | 0/5 | 0/5 | 0/5 |
+| 视觉 ridge，仿真成功次数 / 尝试次数 | 0/20 | 0/20 | 0/20 |
 
 离线 MAE 采用数据集原始关节单位；数值度量示范动作拟合。ridge 的三项仿真闭环记录已单独归档；真机成功率待现场评测。[闭环结果](results/platform)每个测试 episode 的 ID、采样数和回归配置在 [results](results)，权重在 [checkpoints](checkpoints)。[仿真、数据与接口约定](docs/interfaces.md)
