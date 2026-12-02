@@ -41,7 +41,11 @@ class VerticalLiftExpert:
         self.jaws = (
             f"{side}_gripper_link", f"{side}_moving_jaw_so101_v1_link"
         )
-        self.start = env.data.qpos[env.addr].copy()
+        # Hold the other arm's existing commands rather than its sagged pose.
+        measured = env.data.qpos[env.addr]
+        self.start = env.data.ctrl.copy()
+        self.start[self.ik.arm_actuators] = measured[self.ik.arm_actuators]
+        self.start[self.ik.gripper_actuator] = measured[self.ik.gripper_actuator]
         self.cube = env.data.body(cube).xpos.copy()
         self.phase = "approach"
         self.results = []
@@ -138,7 +142,12 @@ class LiftExpert(VerticalLiftExpert):
         if elapsed < TAIL_START_STEP:
             return super().action(env)
         if self.tail_start is None:
-            self.tail_start = env.data.qpos[env.addr].copy()
+            # Measure only the controlled arm. The other arm may sag under
+            # its held targets; copying that sag would silently change them.
+            measured = env.data.qpos[env.addr]
+            self.tail_start = self.start.copy()
+            self.tail_start[self.ik.arm_actuators] = measured[self.ik.arm_actuators]
+            self.tail_start[self.ik.gripper_actuator] = measured[self.ik.gripper_actuator]
             self.tail_targets = []
             for offset, opening in zip(TAIL_ARM_OFFSETS, TAIL_GRIPPER):
                 target = self.tail_start.copy()

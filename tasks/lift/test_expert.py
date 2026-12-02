@@ -111,7 +111,9 @@ class LiftControllerTests(unittest.TestCase):
                              dual.action_space.low, dual.action_space.high)
             action = controller.action(dual)
             self.assertTrue(dual.action_space.contains(action))
-            np.testing.assert_array_equal(action[:6], anchor[:6])
+            # Preserve the targets held throughout the prefix, rather than
+            # issuing a new target equal to the other arm's sagged pose.
+            np.testing.assert_array_equal(action[:6], controller.start[:6])
             self.assertGreater(np.linalg.norm(action[6:] - anchor[6:]), 1e-5)
         finally:
             dual.close()
@@ -123,11 +125,10 @@ class LiftControllerTests(unittest.TestCase):
         try:
             for _ in range(10):
                 dual.step(hold)
+            untouched_right = dual.data.ctrl[6:].copy()
             controller = LiftExpert(dual, side="left", cube="green")
             np.testing.assert_array_equal(controller.cube, dual.data.body("green").xpos)
             self.assertEqual(controller.ik.body_id, dual.model.body("left_gripper_link").id)
-            untouched_right = np.clip(dual.data.qpos[dual.addr][6:],
-                                      dual.action_space.low[6:], dual.action_space.high[6:])
             for _ in range(60):
                 action = controller.action(dual)
                 self.assertTrue(dual.action_space.contains(action))
